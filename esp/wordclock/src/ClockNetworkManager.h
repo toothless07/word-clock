@@ -1,15 +1,16 @@
-#ifndef NETWORK_MANAGER_H
-#define NETWORK_MANAGER_H
+#ifndef CLOCK_NETWORK_MANAGER_H
+#define CLOCK_NETWORK_MANAGER_H
 
 #include <WiFi.h>
 #include <time.h>
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
 
-class NetworkManager
+class ClockNetworkManager
 {
 public:
-    NetworkManager(char *ssid, char *password, long gmtOffset_sec, int daylightOffset_sec);
-    void setup();
+    ClockNetworkManager(const char *ssid, const char *password, long gmtOffset_sec, int daylightOffset_sec);
+    void setup(void (*whileConnecting)() = nullptr, void (*whileInSetupMode)() = nullptr);
     void update();
     struct tm getLocalTimeStruct();
     bool downloadGIF(const char *gifUrl);
@@ -17,11 +18,14 @@ public:
     size_t getGifBufferSize();
 
 private:
-    char *ssid;
-    char *password;
+    String ssid;
+    String password;
+    const unsigned long CONNECT_TIMEOUT_MS = 20000;
     long gmtOffset_sec;
     int daylightOffset_sec;
     unsigned long lastSyncTime;
+    bool timeSynced;
+    const unsigned long retryInterval = 60000;
     const unsigned long syncInterval = 86400000;
     uint8_t *gifBuffer = nullptr;
     size_t gifBufferSize = 0;

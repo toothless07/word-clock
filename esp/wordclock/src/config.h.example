@@ -4,7 +4,14 @@
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
 #define USE_SERIAL 1
+#ifndef LED_PIN // platformio.ini sets this for the C3 Super Mini (pin 4)
 #define LED_PIN 13
+#endif
+#define BRIGHTNESS 80 // LED brightness, 0 (off) to 255 (full)
+#define LED_TEST 1 // 1 = sweep red, green, blue across every LED at startup
+#define COLOR_MODE 0 // 0 = random colour per word, 1 = white only
+#define WHITE_COLOR 0xFFB46B // colour for white mode: 0xFFB46B warm, 0xFFD8A8 neutral, 0xFFFFFF cool
+#define ACCURACY_INDICATOR 1 // 1 = colour O'CLOCK/PAST/TO: bluer when the display is ahead, redder when behind
 
 // Timezone information for Wrocław, Poland
 #define GMT_OFFSET_SEC 3600      // 1 hour offset (CET)

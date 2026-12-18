@@ -4,7 +4,7 @@
 GifPlayer *GifPlayer::instance = nullptr;
 
 GifPlayer::GifPlayer(ClockDisplayHAL *clockDisplayHAL)
-    : clockDisplayHAL(clockDisplayHAL)
+    : clockDisplayHAL(clockDisplayHAL), gifData(nullptr), gifDataSize(0), playing(false)
 {
     gif.begin(GIF_PALETTE_RGB888);
     instance = this;
@@ -66,21 +66,56 @@ void GifPlayer::GIFDraw(GIFDRAW *pDraw)
 
 bool GifPlayer::loadGIF(uint8_t *gifBuffer, size_t gifSize)
 {
-    int rc = gif.open(gifBuffer, gifSize, GIFDraw);
-    return (rc != 0);
+    // Check the GIF opens, then keep the buffer so it can be replayed later.
+    if (!gif.open(gifBuffer, gifSize, GIFDraw))
+    {
+        return false;
+    }
+    gif.close();
+    gifData = gifBuffer;
+    gifDataSize = gifSize;
+    return true;
+}
+
+bool GifPlayer::start()
+{
+    if (playing)
+        return true;
+    if (gifData == nullptr || !gif.open(gifData, gifDataSize, GIFDraw))
+        return false;
+    playing = true;
+    return true;
+}
+
+void GifPlayer::playNextFrame()
+{
+    if (!playing)
+        return;
+    // Draws one frame and waits for that frame's delay; loops back at the end.
+    if (!gif.playFrame(true, nullptr))
+    {
+        gif.reset();
+    }
+}
+
+void GifPlayer::stop()
+{
+    if (!playing)
+        return;
+    gif.close();
+    playing = false;
 }
 
 void GifPlayer::playGIF(unsigned long durationMs)
 {
-    unsigned long startTime = millis();
+    if (!start())
+        return;
 
+    unsigned long startTime = millis();
     while (millis() - startTime < durationMs)
     {
-        if (!gif.playFrame(true, nullptr))
-        {
-            gif.reset();
-        }
+        playNextFrame();
     }
 
-    gif.close();
+    stop();
 }

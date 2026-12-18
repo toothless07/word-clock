@@ -33,9 +33,34 @@ ClockDisplayHAL::ClockDisplayHAL(uint8_t pin, uint8_t brightness)
 
 void ClockDisplayHAL::setup()
 {
-    pixels.setBrightness(255);
+    pixels.setBrightness(brightness);
     pixels.begin();
     pixels.show();
+}
+
+void ClockDisplayHAL::testLeds()
+{
+    // Light every LED one after another in strip order, once per colour.
+    // If the sweep stops partway, the LED where it stops (or the one before it) is faulty.
+    // A dim fixed level keeps all 132 LEDs within USB power, whatever BRIGHTNESS is.
+    const uint32_t testColors[] = {0x300000, 0x003000, 0x000030}; // red, green, blue
+    uint8_t savedBrightness = pixels.getBrightness();
+    pixels.setBrightness(255);
+
+    for (uint32_t color : testColors)
+    {
+        for (uint16_t i = 0; i < NUM_LEDS; i++)
+        {
+            pixels.setPixelColor(i, color);
+            pixels.show();
+            delay(4);
+        }
+        delay(150);
+        pixels.clear();
+        pixels.show();
+    }
+
+    pixels.setBrightness(savedBrightness);
 }
 
 void ClockDisplayHAL::displayWord(const String &word, uint32_t color)

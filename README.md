@@ -40,6 +40,8 @@ Docs for Raspberry Pi installation can be found [here](docs/installation_raspber
 
 Docs for ESP32 installation can be found [here](docs/installation_esp32.md)
 
+See also [ESP32 features and settings](docs/esp32_features.md) and [ESP32 troubleshooting](docs/esp32_troubleshooting.md), including random green LEDs.
+
 ## Development
 
 The `sync.sh` script is included to help synchronize files between a source directory and a target directory in real-time. This ensures that any changes made in the source directory are reflected in the target directory.

@@ -17,6 +17,7 @@ public:
     void setPixel(uint8_t x, uint8_t y, uint32_t color);
     void clearPixels(bool show = true);
     void show();
+    void testLeds();
 
 private:
     uint8_t brightness;
