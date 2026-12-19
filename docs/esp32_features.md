@@ -7,6 +7,18 @@
 - **Nearest 5 minutes:** the time is rounded to the nearest 5 minutes, so the words are at most 2.5 minutes ahead or behind.
 - **Accuracy colour:** `O'CLOCK`, `PAST` or `TO` is the normal white when the display is exact (the same as the other words in white mode), turns bluer when it is ahead and redder when it is behind.
 - **Time sync:** the time comes from the internet at startup and is refreshed daily. If a sync fails, the clock retries every minute. It keeps running if Wi-Fi drops, but needs Wi-Fi again after a power cut.
+- **Brightness over Wi-Fi:** other devices on your home network can dim the clock or turn the display off. The last brightness is kept after a power cut.
+
+## Brightness over Wi-Fi
+
+Send JSON by UDP to port 38900, either to the clock or as a broadcast to find it:
+
+```
+{"method":"getPilot","params":{}}
+{"method":"setPilot","params":{"state":true,"dimming":60}}
+```
+
+`dimming` is 1 to 100 percent of `BRIGHTNESS`, and `state` turns the display on or off. There is no password, so anyone on your Wi-Fi can change the brightness.
 
 ## Settings
 
@@ -15,7 +27,7 @@ Change these in `esp/wordclock/src/config.h`, then upload again.
 | Setting | Meaning |
 |---|---|
 | `WIFI_SSID`, `WIFI_PASSWORD` | Optional Wi-Fi details, used until you save others from a phone |
-| `BRIGHTNESS` | 0 (off) to 255 (full) |
+| `BRIGHTNESS` | Brightest the clock can go, 0 (off) to 255 (full) |
 | `LED_TEST` | 1 = run the startup LED test, 0 = skip it |
 | `COLOR_MODE` | 0 = random colour per word, 1 = white only |
 | `WHITE_COLOR` | White used in white mode: `0xFFB46B` warm, `0xFFD8A8` neutral, `0xFFFFFF` cool |

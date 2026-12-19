@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "BrightnessControl.h"
 #include "ClockDisplayHAL.h"
 #include "ClockNetworkManager.h"
 #include "SerialHelper.h"
@@ -16,6 +17,7 @@ ClockNetworkManager networkManager(WIFI_SSID, WIFI_PASSWORD, GMT_OFFSET_SEC, DAY
 #endif
 
 ClockDisplayHAL clockDisplayHAL(LED_PIN, BRIGHTNESS);
+BrightnessControl brightnessControl(&clockDisplayHAL, BRIGHTNESS);
 GifPlayer gifPlayer(&clockDisplayHAL);
 WordClock wordClock(&clockDisplayHAL, &networkManager, &gifPlayer);
 
@@ -45,6 +47,7 @@ void setup()
 #if LED_TEST
   clockDisplayHAL.testLeds(); // red, green, blue sweep to check every LED
 #endif
+  brightnessControl.loadSaved();
   wordClock.setup(); // loads the heart GIF from flash
 
   // Show the beating heart until Wi-Fi is connected
@@ -52,12 +55,23 @@ void setup()
   // If Wi-Fi fails, the clock starts the "WordClock-Setup" network for phone setup
   networkManager.setup([]() { gifPlayer.playNextFrame(); }, showSetupMode);
   gifPlayer.stop();
+  brightnessControl.start();
+  gifPlayer.onFrame = []() { brightnessControl.poll(); }; // keep answering during the hourly heart
   clockDisplayHAL.clearPixels();
 }
 
 void loop()
 {
+  static bool redraw = false;
   networkManager.update();
-  wordClock.displayTime();
-  delay(1000);
+  wordClock.displayTime(redraw);
+  redraw = false;
+
+  // Wait a second, or less if the brightness changes
+  unsigned long start = millis();
+  while (millis() - start < 1000 && !redraw)
+  {
+    redraw = brightnessControl.poll();
+    delay(5);
+  }
 }

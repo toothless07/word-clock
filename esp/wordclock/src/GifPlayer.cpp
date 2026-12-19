@@ -115,6 +115,8 @@ void GifPlayer::playGIF(unsigned long durationMs)
     while (millis() - startTime < durationMs)
     {
         playNextFrame();
+        if (onFrame != nullptr)
+            onFrame();
     }
 
     stop();

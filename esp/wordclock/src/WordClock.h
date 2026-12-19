@@ -11,7 +11,7 @@ class WordClock
 public:
     WordClock(ClockDisplayHAL *clockDisplayHAL, ClockNetworkManager *networkManager, GifPlayer *gifPlayer);
     void setup();
-    void displayTime();
+    void displayTime(bool redraw = false); // redraw: show even if the words haven't changed
 
 private:
     int lastHour;

@@ -114,7 +114,7 @@ uint32_t WordClock::getRandomColor()
     return COLORS[index];
 }
 
-void WordClock::displayTime()
+void WordClock::displayTime(bool redraw)
 {
     struct tm currentTime = networkManager->getLocalTimeStruct();
 
@@ -193,7 +193,7 @@ void WordClock::displayTime()
     highlightWord(hourWord, wordColors[4]);
     highlightWord(relationWord, relationColor); // drawn last so its colour wins
 
-    if (allLastHighlightedWords != allHighlightedWords || relationColor != lastRelationColor)
+    if (redraw || allLastHighlightedWords != allHighlightedWords || relationColor != lastRelationColor)
     {
         clockDisplayHAL->show();
         allLastHighlightedWords = allHighlightedWords;

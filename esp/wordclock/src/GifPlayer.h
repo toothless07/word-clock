@@ -14,6 +14,7 @@ public:
     bool start();
     void playNextFrame();
     void stop();
+    void (*onFrame)() = nullptr; // called after each frame in playGIF
 
 private:
     ClockDisplayHAL *clockDisplayHAL;
